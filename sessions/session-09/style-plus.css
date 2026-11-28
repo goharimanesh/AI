@@ -1,0 +1,201 @@
+/* ============================================================
+   جلسه ۹ — افزونه: تاریخ عمیق‌تر، زیست‌شناسی نورون، MATLAB از صفر
+   ============================================================ */
+
+/* ---------- عمومی ---------- */
+.secBanner{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:14px;margin:0 0 18px;
+  background:linear-gradient(135deg,rgba(94,232,168,.14),rgba(77,212,255,.08));border:1px solid rgba(94,232,168,.35)}
+.secBanner.matb{background:linear-gradient(135deg,rgba(245,199,106,.16),rgba(167,139,250,.08));border-color:rgba(245,199,106,.45)}
+.secBanner.his{background:linear-gradient(135deg,rgba(167,139,250,.16),rgba(244,114,182,.08));border-color:rgba(167,139,250,.45)}
+.secBanner b{font-size:15px}.secBanner span{font-size:13.5px;color:var(--muted)}
+.secBanner .secNum{font-family:var(--mono);font-weight:900;font-size:22px;color:var(--gold);min-width:44px;text-align:center}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line-strong);background:rgba(255,255,255,.05);margin:2px}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.mono{font-family:var(--mono)}
+.hint{font-size:12.5px;color:var(--muted2)}
+.btnMini{padding:6px 12px;border-radius:8px;border:1px solid var(--line-strong);background:var(--card2);color:var(--text);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:.2s;display:inline-flex;gap:6px;align-items:center}
+.btnMini:hover{border-color:var(--cyan);color:var(--cyan)}
+.btnMini.on{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;border-color:transparent}
+.btnMini svg{width:14px;height:14px}
+.selInp{padding:8px 10px;border-radius:9px;border:1px solid var(--line-strong);background:var(--card2);color:var(--text);font-family:inherit;font-size:13.5px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+
+/* ---------- خط زمانی: فیلتر و رنگ علوم اعصاب ---------- */
+.tlFilter{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+.tlItem.c0{color:var(--green)}
+.tlItem.c0 .tt{font-style:italic}
+.tlItem.hide{display:none}
+.eraTag.e0{background:rgba(94,232,168,.15);color:var(--green);border:1px solid rgba(94,232,168,.4)}
+
+/* ---------- کارت دانشمند کلیک‌پذیر + پرونده ---------- */
+.person[data-key]{cursor:pointer;position:relative}
+.person[data-key]::after{content:"پرونده ▸";position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--muted2);font-weight:700}
+.person[data-key]:hover::after{color:var(--gold)}
+.dossier{position:fixed;inset:0;z-index:210;display:none;place-items:center;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);padding:18px}
+.dossier.open{display:grid}
+.dosBox{width:min(980px,100%);max-height:88vh;overflow-y:auto;background:var(--card2);border:1px solid var(--line-strong);border-radius:18px;padding:22px 24px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.dosClose{position:absolute;top:14px;left:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line-strong);background:var(--card);color:var(--text);cursor:pointer;display:grid;place-items:center}
+.dosClose:hover{background:var(--red);color:#fff}
+.dosTop{display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:start}
+.dosPhoto{width:220px;aspect-ratio:4/5;border-radius:14px;overflow:hidden;position:relative;background:linear-gradient(160deg,var(--violet),var(--cyan));display:grid;place-items:center;border:2px solid var(--line-strong)}
+.dosPhoto::before{content:attr(data-ini);font-family:var(--mono);font-weight:900;font-size:44px;color:#fff;opacity:.9}
+.dosPhoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dosPhoto .fname{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.55);color:#fff;font-size:10.5px;padding:4px 6px;font-family:var(--mono);direction:ltr;text-align:center}
+.dosPhoto.has .fname{display:none}
+.dosBox h3{margin:0;color:var(--gold)}
+.dosBox .en{direction:ltr;text-align:right;color:var(--muted);font-size:13px;margin-bottom:8px}
+.dosFacts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.dosSec{margin-top:12px}
+.dosSec h5{color:var(--cyan);font-size:14px;margin-bottom:4px}
+.dosSec p{font-size:14.2px;margin:0 0 6px}
+.dosLesson{margin-top:12px;padding:10px 14px;border-radius:12px;background:rgba(245,199,106,.1);border:1px solid rgba(245,199,106,.35);font-size:14px}
+.dosLinks{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.dosLinks a{font-size:12.5px;color:var(--cyan);text-decoration:none;border:1px solid var(--line-strong);padding:4px 10px;border-radius:8px;direction:ltr}
+.dosLinks a:hover{border-color:var(--cyan)}
+.dosVid{margin-top:12px}
+
+/* ---------- دیوار ویدیو ---------- */
+.vidGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-top:12px}
+.vidCard{background:var(--card);border:1px solid var(--line-strong);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.vidHead{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.vidYear{font-family:var(--mono);font-weight:900;color:var(--gold);font-size:14px}
+.vidType{font-size:11.5px;padding:2px 9px;border-radius:999px;background:rgba(167,139,250,.15);color:var(--violet);font-weight:700}
+.vidCard h4{margin:0;font-size:15.5px}
+.vidCard p{margin:0;font-size:13.4px;color:var(--muted)}
+.vidQ{font-size:13px;padding:8px 10px;border-radius:10px;background:rgba(77,212,255,.08);border:1px dashed rgba(77,212,255,.35)}
+.vidFrame{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line-strong)}
+.vidFrame iframe,.vidFrame video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vidPh{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;text-align:center;
+  background:radial-gradient(circle at 50% 40%,rgba(167,139,250,.35),rgba(3,6,16,.95) 70%);color:#fff}
+.vidPh .big{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.5);font-size:24px}
+.vidPh small{font-size:11.5px;color:#cbd5e1;max-width:90%;line-height:1.7}
+.vidPh .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.vidPh .btnMini{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.35)}
+.vidSeg{font-size:12px;color:var(--gold);font-weight:700}
+
+/* ---------- بازی تاریخ ---------- */
+.chrono{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.chCard{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line-strong);cursor:grab;user-select:none;transition:.15s}
+.chCard .chIdx{font-family:var(--mono);font-weight:900;color:var(--muted2);width:26px;text-align:center}
+.chCard .chYr{font-family:var(--mono);font-weight:900;color:var(--gold);min-width:52px;visibility:hidden}
+.chCard.reveal .chYr{visibility:visible}
+.chCard .chT{flex:1;font-size:14.2px}
+.chCard .chBtns{display:flex;gap:4px}
+.chCard .chBtns button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line-strong);background:var(--card2);color:var(--text);cursor:pointer}
+.chCard.sel{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(77,212,255,.35)}
+.chCard.ok{border-color:var(--green);background:rgba(94,232,168,.12)}
+.chCard.bad{border-color:var(--red);background:rgba(255,126,147,.1)}
+.chCard.dragging{opacity:.4}
+.whoBox{background:var(--card);border:1px solid var(--line-strong);border-radius:14px;padding:14px}
+.whoClue{padding:6px 10px;border-right:3px solid var(--violet);margin:6px 0;font-size:14px;background:rgba(167,139,250,.07);border-radius:6px}
+.whoOpts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.whoOpts button{padding:10px;border-radius:10px;border:1px solid var(--line-strong);background:var(--card2);color:var(--text);font-family:inherit;font-weight:700;cursor:pointer}
+.whoOpts button.right{background:rgba(94,232,168,.2);border-color:var(--green)}
+.whoOpts button.wrong{background:rgba(255,126,147,.15);border-color:var(--red)}
+
+/* ---------- آناتومی نورون ---------- */
+.anatWrap{display:grid;grid-template-columns:3fr 2fr;gap:14px;align-items:start}
+.anatSvg{width:100%;height:auto;background:rgba(0,0,0,.35);border:1px solid var(--line-strong);border-radius:14px}
+[data-theme="light"] .anatSvg{background:rgba(255,255,255,.7)}
+.anatSvg .part{cursor:pointer;transition:filter .2s, opacity .2s}
+.anatSvg .part:hover{filter:drop-shadow(0 0 6px var(--gold))}
+.anatSvg .part.sel{filter:drop-shadow(0 0 9px var(--gold)) drop-shadow(0 0 3px #fff)}
+.anatSvg.quiz .lbl{opacity:0}
+.anatSvg .lbl{font-size:15px;fill:var(--muted);font-family:Vazirmatn;transition:.2s;pointer-events:none}
+.anatSvg .lbl.sel{fill:var(--gold);font-weight:800}
+.infoPanel{background:var(--card);border:1px solid var(--line-strong);border-radius:14px;padding:16px;min-height:330px}
+.infoPanel h4{color:var(--gold);margin:0}
+.infoPanel .en{direction:ltr;text-align:right;color:var(--muted2);font-size:12.5px}
+.infoPanel .row{display:grid;grid-template-columns:92px 1fr;gap:8px;margin-top:8px;font-size:13.6px}
+.infoPanel .row b{color:var(--cyan);font-size:12.5px}
+.infoPanel .ann{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.35);font-size:13.4px}
+
+/* ---------- آزمایشگاه یون ---------- */
+.vbar{position:relative;height:300px;border-radius:12px;background:linear-gradient(180deg,rgba(255,126,147,.18),rgba(0,0,0,.2) 50%,rgba(77,212,255,.18));border:1px solid var(--line-strong)}
+.membrane{width:100%;height:auto}
+
+/* ---------- شبیه‌سازهای عمومی ---------- */
+.simCanvasWrapper.h260{height:260px}.simCanvasWrapper.h300{height:300px}.simCanvasWrapper.h340{height:340px}.simCanvasWrapper.h220{height:220px}
+.toggleRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.toggleRow label{font-size:13.5px;display:inline-flex;gap:6px;align-items:center;cursor:pointer;padding:6px 10px;border-radius:9px;border:1px solid var(--line-strong);background:var(--card2)}
+.toggleRow input{accent-color:var(--cyan)}
+
+/* ---------- مراحل سیناپس ---------- */
+.synSteps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.synSteps button{flex:1 1 120px}
+
+/* ---------- MATLAB: نقشه راه ---------- */
+.recipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.rcp{padding:10px;border-radius:12px;background:var(--card);border:1px solid var(--line-strong);position:relative;font-size:13px}
+.rcp b{display:block;color:var(--gold);font-size:13.5px}
+.rcp .n{position:absolute;top:-9px;right:-6px;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;font-weight:900;display:grid;place-items:center;font-size:12px}
+.rcp code{font-size:11.5px;direction:ltr;display:block;text-align:left;color:var(--cyan);margin-top:4px}
+.dimTable td,.dimTable th{font-family:var(--mono);direction:ltr;font-size:13px}
+.dimTable td.fa,.dimTable th.fa{font-family:Vazirmatn;direction:rtl}
+.dimTable td.code{color:var(--cyan);text-align:left}
+.dimInputs{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.dimInputs label{font-size:13px;color:var(--muted)}
+.dimInputs input{display:block;margin-top:4px;padding:8px 10px;border-radius:9px;border:1px solid var(--line-strong);background:rgba(0,0,0,.3);color:var(--text);font-family:var(--mono);width:150px}
+
+/* ---------- MATLAB: دیباگر ---------- */
+.dbgWrap{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;align-items:stretch}
+.mCode{background:#0b1220;border:1px solid var(--line-strong);border-radius:12px;padding:8px 0;font-family:var(--mono);font-size:13px;direction:ltr;text-align:left;overflow:auto;max-height:470px}
+[data-theme="light"] .mCode{background:#f7f9fc}
+.mLine{display:flex;gap:10px;padding:1px 10px;white-space:pre;border-right:3px solid transparent}
+.mLine .ln{color:var(--muted2);width:24px;text-align:right;flex-shrink:0;user-select:none}
+.mLine.cur{background:rgba(245,199,106,.18);border-right-color:var(--gold)}
+.mLine.done .ln{color:var(--green)}
+.mLine .k{color:#ff79c6}.mLine .c{color:#7f93b8;font-style:italic}.mLine .s{color:#f1fa8c}
+[data-theme="light"] .mLine .k{color:#a21caf}[data-theme="light"] .mLine .s{color:#a16207}
+.wsBox{background:var(--card);border:1px solid var(--line-strong);border-radius:12px;overflow:auto;max-height:470px}
+.wsBox table{width:100%;border-collapse:collapse;font-size:12.5px;direction:ltr}
+.wsBox th{position:sticky;top:0;background:var(--card2);color:var(--muted);font-weight:700;padding:6px 8px;text-align:left;border-bottom:1px solid var(--line-strong)}
+.wsBox td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-family:var(--mono)}
+.wsBox tr.chg td{background:rgba(94,232,168,.12)}
+.wsBox td.nm{color:var(--gold);font-weight:800}
+.wsBox td.sz{color:var(--muted2);white-space:nowrap}
+.mat{display:inline-grid;gap:0 10px;padding:2px 6px;border-left:2px solid var(--muted2);border-right:2px solid var(--muted2);border-radius:3px}
+.mat span{text-align:right}
+.cmdWin{margin-top:10px;background:#000;color:#d1fae5;font-family:var(--mono);font-size:12.5px;border-radius:10px;padding:8px 12px;direction:ltr;text-align:left;height:96px;overflow-y:auto;border:1px solid var(--line-strong)}
+[data-theme="light"] .cmdWin{background:#111827}
+.lineExplain{margin-top:10px}
+
+/* ---------- MATLAB: بررسی گرادیان ---------- */
+.gcTable td{font-family:var(--mono);direction:ltr;font-size:12.8px}
+.gcTable td.good{color:var(--green);font-weight:800}
+.gcTable td.bad{color:var(--red);font-weight:800}
+
+/* ---------- آزمایشگاه داده ---------- */
+.labWrap{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.labCanvas{cursor:crosshair}
+.exportBox{margin-top:10px;max-height:240px;overflow:auto;background:#0b1220;border-radius:10px;border:1px solid var(--line-strong);padding:10px;font-family:var(--mono);font-size:12px;direction:ltr;text-align:left;white-space:pre;color:#cbd5e1;display:none}
+.exportBox.show{display:block}
+[data-theme="light"] .exportBox{background:#f7f9fc;color:#0d1e38}
+
+/* ---------- تمرین بی‌نهایت ---------- */
+.prGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.prField{background:var(--card);border:1px solid var(--line-strong);border-radius:10px;padding:8px 10px}
+.prField label{display:block;font-size:12.5px;color:var(--muted);direction:ltr;text-align:left;font-family:var(--mono)}
+.prField input{width:100%;margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid var(--line-strong);background:rgba(0,0,0,.3);color:var(--text);font-family:var(--mono);font-size:14px;direction:ltr}
+.prField.ok{border-color:var(--green);background:rgba(94,232,168,.1)}
+.prField.bad{border-color:var(--red);background:rgba(255,126,147,.08)}
+.prField .ans{font-size:11.5px;color:var(--gold);font-family:var(--mono);direction:ltr;text-align:left;min-height:15px}
+.prProblem{font-size:14.5px;line-height:2.1}
+.prSol{display:none;margin-top:10px}
+.prSol.show{display:block}
+
+/* ---------- خطاهای رایج ---------- */
+.errTable td:first-child{font-family:var(--mono);direction:ltr;text-align:left;color:var(--red);font-size:12.5px}
+.chk{display:flex;flex-direction:column;gap:6px}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);cursor:pointer;font-size:13.8px}
+.chk input{margin-top:6px;accent-color:var(--green)}
+.chk label:has(input:checked){border-color:var(--green);background:rgba(94,232,168,.08)}
+
+@media (max-width:900px){
+  .anatWrap,.dbgWrap,.labWrap,.dosTop{grid-template-columns:1fr}
+  .dosPhoto{width:160px;margin:auto}
+}
+
+.simRes b{unicode-bidi:isolate}
+#pr_fig text{direction:ltr;unicode-bidi:embed}
