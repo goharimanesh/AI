@@ -1,636 +1,186 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>جلسه ۱۰ — CNN و بینایی ماشین | دکتر گوهری‌منش</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
-<script>
-window.MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
-  svg: { fontCache: 'global' },
-  chtml: { scale: 1.3 }
-};
-</script>
-<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#071426" />
+  <meta name="description" content="وب‌درس تعاملی جلسه ۱۰ هوش مصنوعی: شبکه‌های عصبی کانولوشنی و بینایی ماشین" />
+  <title>جلسه ۱۰ | CNN و بینایی ماشین</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@0.460.0"></script>
+  <script>
+    window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
-<canvas id="galaxyCanvas"></canvas>
-
-<div class="progressBar"><div class="progressFill" id="progressFill" style="width:0%"></div></div>
-
-<div class="appBar">
-  <div class="appBarRow">
-    <div class="appBarSignature">
-      <img src="images/signature.png" alt="امضای استاد" onerror="this.style.display='none'">
-      <span class="lessonName">جلسه ۱۰ — CNN</span>
-    </div>
-    <div class="appBarSpacer"></div>
-    <div class="appBarControls">
-      <button class="ctrlBtn" id="themeToggle" title="تم">
-        <i data-lucide="sun" id="themeIcon"></i>
-      </button>
-      <button class="ctrlBtn" id="soundToggle" title="صدا">
-        <i data-lucide="volume-2" id="soundIcon"></i>
-      </button>
-      <button class="ctrlBtn" id="fullscreenBtn" title="تمام‌صفحه">
-        <i data-lucide="maximize"></i>
-      </button>
-      <button class="ctrlBtn" onclick="window.location.href='../../index.html'" title="هاب">
-        <i data-lucide="home"></i>
-      </button>
-    </div>
-  </div>
-  <div class="topicBar" id="topicBar"></div>
-</div>
-
-<div class="star" id="star" title="ستاره این جلسه">
-  <div class="starTooltip">
-    <img src="images/star.png" alt="ستاره جلسه" onerror="this.style.display='none'">
-    <b>ستاره این جلسه</b>
-    <small>به یاد شهدای والامقام<br>دانشمندان و دانش‌آموزان<br>ایران عزیز</small>
-  </div>
-</div>
-
-<div class="slideContainer" id="slideContainer">
-
-<!-- SLIDE 1: TITLE -->
-<div class="slide active" data-topic="عنوان">
-  <div class="slideInner">
-    <div class="titleSlide">
-      <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
-      <div class="khaligh">هُوَ الْخَلَّاقُ الْعَلِيمُ</div>
-      <div class="titleBadge"><i data-lucide="scan-face" style="width:14px;height:14px"></i> جلسه ۱۰ • فاز ۳ — DL</div>
-      <h1>CNN و بینایی ماشین</h1>
-      <p class="subtitle-en">Convolutional Neural Networks · Computer Vision<br>From Pixels to Intelligent Perception</p>
-      <div class="hadith">
-        <div class="hadithText">«الْعِلْمُ سُلْطَانٌ، مَنْ وَجَدَهُ صَالَ بِهِ، وَ مَنْ لَمْ يَجِدْهُ صَالَ عَلَيْهِ»</div>
-        <span class="hadithRef">— امام علی علیه‌السلام، نهج‌البلاغه، حکمت ۱۴۶</span>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="ناوبری درس">
+      <div class="brand">
+        <div class="brand-mark"><i data-lucide="scan-face"></i></div>
+        <div><strong>Neural<span>Lab</span></strong><small>AI Learning Studio</small></div>
       </div>
-      <div class="titleTeacher">
-        <i data-lucide="graduation-cap"></i>
-        مدرس: <span>دکتر مسعود گوهری‌منش</span> — دانشگاه تربت حیدریه
+      <div class="lesson-chip"><span class="chip-dot"></span><div><b>جلسه ۱۰</b><small>CNN · Computer Vision</small></div></div>
+      <nav class="nav-list">
+        <a class="nav-item active" href="#overview" data-section="overview"><i data-lucide="layout-dashboard"></i><span>نمای کلی</span><kbd>۱</kbd></a>
+        <a class="nav-item" href="#concepts" data-section="concepts"><i data-lucide="brain-circuit"></i><span>مفاهیم پایه</span><kbd>۲</kbd></a>
+        <a class="nav-item" href="#architecture" data-section="architecture"><i data-lucide="workflow"></i><span>نقشه معماری</span><kbd>۳</kbd></a>
+        <a class="nav-item" href="#labs" data-section="labs"><i data-lucide="flask-conical"></i><span>آزمایشگاه تعاملی</span><span class="nav-badge">۳</span></a>
+        <a class="nav-item" href="#models" data-section="models"><i data-lucide="layers-3"></i><span>مدل‌ها</span></a>
+        <a class="nav-item" href="#practice" data-section="practice"><i data-lucide="code-2"></i><span>پیاده‌سازی</span></a>
+        <a class="nav-item" href="#assignments" data-section="assignments"><i data-lucide="clipboard-check"></i><span>تمرین و ارزیابی</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="mentor-card"><div class="mentor-icon"><i data-lucide="graduation-cap"></i></div><div><small>مدرس دوره</small><b>دکتر مسعود گوهری‌منش</b></div></div>
+        <button class="sidebar-link" id="helpBtn"><i data-lucide="circle-help"></i> راهنمای استفاده</button>
       </div>
-    </div>
-  </div>
-</div>
+    </aside>
 
-<!-- SLIDE 2: REVIEW -->
-<div class="slide" data-topic="مرور و اهداف">
-  <div class="slideInner">
-    <div class="eyebrow">مرور جلسه ۹</div>
-    <h2>📋 از کجا آمده‌ایم؟</h2>
-    <div class="cardGrid">
-      <div class="card"><div class="cardIcon"><i data-lucide="brain"></i></div><h3>جلسه ۹</h3><p>Perceptron، MLP، Backpropagation</p></div>
-      <div class="card" style="border-right:4px solid var(--gold)"><div class="cardIcon" style="color:var(--gold);background:rgba(245,199,106,.15);border-color:rgba(245,199,106,.4)"><i data-lucide="scan-face"></i></div><h3>جلسه ۱۰ (امروز)</h3><p>CNN، Conv، Pooling، ResNet</p></div>
-    </div>
-    <h3 style="margin-top:24px">🎯 اهداف این جلسه</h3>
-    <div class="cardGrid">
-      <div class="card"><p style="margin:0">✅ مشکل MLP با تصاویر</p></div>
-      <div class="card"><p style="margin:0">✅ Convolution — ایده اصلی</p></div>
-      <div class="card"><p style="margin:0">✅ Pooling — کاهش ابعاد</p></div>
-      <div class="card"><p style="margin:0">✅ CNN Architecture</p></div>
-      <div class="card"><p style="margin:0">✅ ResNet و Skip Connections</p></div>
-      <div class="card"><p style="margin:0">✅ Transfer Learning</p></div>
-    </div>
-  </div>
-</div>
-
-<!-- SLIDE 3: MOTIVATION -->
-<div class="slide" data-topic="انگیزه">
-  <div class="slideInner">
-    <div class="eyebrow">انگیزه</div>
-    <h2>🖼 چرا CNN؟</h2>
-    <p style="font-size:16px">در جلسه قبل MLP را دیدیم. اگر بخواهیم یک تصویر ۲۵۶×۲۵۶ را به MLP بدهیم، باید آن را به یک بردار ۶۵۵۳۶ عددی تبدیل کنیم. این یعنی میلیون‌ها پارامتر — عملاً غیرممکن.</p>
-    <p style="font-size:16px"><b>CNN</b> (شبکه عصبی کانولوشنی) با ایده‌ی «فیلتر مشترک» این مشکل را حل می‌کند: یک فیلتر کوچک روی کل تصویر می‌لغزد و ویژگی‌ها را استخراج می‌کند. نتیجه: پارامترهای بسیار کمتر و دقت بسیار بالاتر.</p>
-    <div class="cardGrid">
-      <div class="card">
-        <div class="cardIcon"><i data-lucide="scan-face"></i></div>
-        <h3>پارامترهای کمتر</h3>
-        <p>فیلتر مشترک — نه وزن جدا برای هر پیکسل</p>
-      </div>
-      <div class="card">
-        <div class="cardIcon" style="color:var(--violet);background:rgba(167,139,250,.15);border-color:rgba(167,139,250,.4)">
-          <i data-lucide="move"></i>
+    <main class="main-content">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu" id="menuBtn" aria-label="باز کردن منو"><i data-lucide="menu"></i></button>
+        <div class="breadcrumbs"><span>مسیر یادگیری</span><i data-lucide="chevron-left"></i><b id="crumbCurrent">نمای کلی</b></div>
+        <div class="top-actions">
+          <label class="search-box" aria-label="جست‌وجوی موضوعات"><i data-lucide="search"></i><input id="searchInput" type="search" placeholder="جست‌وجوی موضوع، مفهوم یا ابزار..." /><kbd>/</kbd></label>
+          <button class="icon-btn" id="themeBtn" aria-label="تغییر حالت رنگ"><i data-lucide="sun"></i></button>
+          <button class="icon-btn" id="fullscreenBtn" aria-label="تمام صفحه"><i data-lucide="maximize-2"></i></button>
+          <div class="avatar" title="دکتر مسعود گوهری‌منش">م</div>
         </div>
-        <h3>Invariance به جابه‌جایی</h3>
-        <p>گربه در هر جای تصویر، گربه است</p>
-      </div>
-      <div class="card">
-        <div class="cardIcon" style="color:var(--green);background:rgba(94,232,168,.15);border-color:rgba(94,232,168,.4)">
-          <i data-lucide="layers"></i>
-        </div>
-        <h3>سلسله‌مراتب</h3>
-        <p>لبه → بافت → شکل → شیء</p>
-      </div>
-      <div class="card">
-        <div class="cardIcon" style="color:var(--gold);background:rgba(245,199,106,.15);border-color:rgba(245,199,106,.4)">
-          <i data-lucide="sparkles"></i>
-        </div>
-        <h3>پایه CV مدرن</h3>
-        <p>از AlexNet تا Stable Diffusion</p>
-      </div>
-    </div>
-  </div>
-</div>
+      </header>
 
-<!-- SLIDE 4: MLP PROBLEM -->
-<div class="slide" data-topic="مشکل MLP">
-  <div class="slideInner">
-    <div class="eyebrow">مشکل</div>
-    <h2>⚠️ چرا MLP برای تصویر مناسب نیست؟</h2>
-    <div class="cardGrid">
-      <div class="card" style="border-right:4px solid var(--red)">
-        <h3 style="color:var(--red)">۱. پارامترهای بسیار زیاد</h3>
-        <p>تصویر ۲۵۶×۲۵۶ با ۳ کانال = ۱۹۶,۶۰۸ ورودی. یک لایه پنهان با ۱۰۰۰ نورون = ۱۹۶ میلیون پارامتر!</p>
-      </div>
-      <div class="card" style="border-right:4px solid var(--red)">
-        <h3 style="color:var(--red)">۲. از دست رفتن ساختار فضایی</h3>
-        <p>وقتی تصویر را به بردار تخت تبدیل می‌کنیم، همسایگی پیکسل‌ها از بین می‌رود.</p>
-      </div>
-      <div class="card" style="border-right:4px solid var(--red)">
-        <h3 style="color:var(--red)">۳. عدم invariance</h3>
-        <p>اگر گربه ۱۰ پیکسل جابه‌جا شود، MLP فکر می‌کند چیز دیگری است.</p>
-      </div>
-    </div>
-    <img src="images/cnn-hero.png" alt="CNN concept" class="eduImg" onclick="openImage(this.src)">
-    <div class="eduCaption">CNN: فیلتر کوچک روی کل تصویر می‌لغزد</div>
-  </div>
-</div>
+      <div class="page-content">
+        <section class="section active-section" id="overview" data-label="نمای کلی">
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <div class="eyebrow"><span class="pulse"></span> فاز سوم یادگیری عمیق · جلسه ۱۰</div>
+              <h1>از پیکسل تا <em>درک هوشمند</em></h1>
+              <p class="hero-lead">شبکه‌های عصبی کانولوشنی چگونه از لبه‌های ساده به تشخیص یک شیء کامل می‌رسند؟ این جلسه را با مشاهده، لمس و آزمایش یاد بگیرید.</p>
+              <div class="hero-actions"><button class="btn btn-primary" data-scroll="concepts"><i data-lucide="play"></i> شروع یادگیری</button><button class="btn btn-ghost" data-scroll="architecture"><i data-lucide="map"></i> مشاهده نقشه درس</button></div>
+              <div class="hero-meta"><span><i data-lucide="clock-3"></i> ۷۵ دقیقه</span><span><i data-lucide="signal"></i> سطح متوسط</span><span><i data-lucide="sparkles"></i> ۳ آزمایش تعاملی</span></div>
+            </div>
+            <div class="hero-visual">
+              <div class="visual-glow"></div><div class="scan-line"></div>
+              <img loading="lazy" src="images/cnn-hero.png" alt="تصویر مفهومی شبکه عصبی کانولوشنی" />
+              <div class="floating-tag tag-top"><span class="tag-dot cyan"></span> Feature extraction</div>
+              <div class="floating-tag tag-bottom"><span class="tag-dot gold"></span> 92.4% confidence</div>
+              <div class="hero-orbit orbit-a"></div><div class="hero-orbit orbit-b"></div>
+            </div>
+          </div>
 
-<!-- SLIDE 5: CONVOLUTION -->
-<div class="slide" data-topic="Convolution">
-  <div class="slideInner">
-    <div class="eyebrow">ایده اصلی</div>
-    <h2>🔍 Convolution — فیلتر لغزان</h2>
-    <p>یک <b>فیلتر</b> کوچک (معمولاً ۳×۳) روی تصویر می‌لغزد و در هر موقعیت، حاصل‌ضرب نقطه‌ای فیلتر با پیکسل‌های زیرین را محاسبه می‌کند. نتیجه: <b>Feature Map</b>.</p>
-    <img src="images/conv-layer.png" alt="Convolution" class="eduImg" onclick="openImage(this.src)">
-    <div class="eduCaption">فیلتر ۳×۳ روی تصویر ۵×۵ می‌لغزد — خروجی ۳×۳</div>
-    <div class="formulaBox">
-      $$(I * K)(i,j) = \sum_{m}\sum_{n} I(i+m, j+n) \cdot K(m,n)$$
-      <span class="lbl">عملیات کانولوشن — $I$ تصویر، $K$ فیلتر</span>
-    </div>
-    <div class="cardGrid">
-      <div class="card"><h3>📏 پارامترها</h3><p>۳×۳ فیلتر = فقط ۹ پارامتر!</p></div>
-      <div class="card"><h3>🎯 ویژگی‌ها</h3><p>هر فیلتر یک الگو (لبه، بافت) را یاد می‌گیرد</p></div>
-      <div class="card"><h3>📍 اشتراک وزن</h3><p>همان فیلتر در همه موقعیت‌ها</p></div>
-    </div>
-  </div>
-</div>
+          <div class="section-heading compact-heading"><div><span class="eyebrow">داشبورد یادگیری</span><h2>وضعیت امروز شما</h2></div><button class="text-btn" id="resetProgress">بازنشانی پیشرفت <i data-lucide="rotate-ccw"></i></button></div>
+          <div class="dashboard-grid">
+            <div class="progress-card panel"><div class="progress-ring" id="progressRing"><div><strong id="progressPercent">۰٪</strong><span>تکمیل شده</span></div></div><div class="progress-copy"><span class="mini-label">پیشرفت جلسه</span><h3 id="progressTitle">اولین گام را بردارید</h3><p id="progressText">با مرور مفاهیم پایه، مسیر یادگیری را شروع کنید.</p><button class="link-btn" data-scroll="concepts">ادامه مسیر <i data-lucide="arrow-left"></i></button></div></div>
+            <div class="stat-card panel"><div class="stat-top"><span class="stat-icon teal"><i data-lucide="book-open-check"></i></span><span class="stat-label">مفهوم کلیدی</span></div><strong>۶</strong><small>از مشکل MLP تا Transfer Learning</small><div class="stat-bar"><i style="width:42%"></i></div></div>
+            <div class="stat-card panel"><div class="stat-top"><span class="stat-icon purple"><i data-lucide="flask-conical"></i></span><span class="stat-label">آزمایش تعاملی</span></div><strong>۳</strong><small>Convolution · Pooling · Detection</small><div class="stat-bar purple-bar"><i style="width:66%"></i></div></div>
+            <div class="next-card panel"><div class="next-icon"><i data-lucide="target"></i></div><div><span class="mini-label">پیشنهاد بعدی</span><h3>Convolution را آزمایش کنید</h3><p>فیلتر ۳×۳ را روی یک تصویر حرکت دهید.</p></div><button class="round-btn" data-scroll="labs" aria-label="رفتن به آزمایشگاه"><i data-lucide="arrow-left"></i></button></div>
+          </div>
 
-<!-- SLIDE 6: SIM 1 -->
-<div class="slide" data-topic="شبیه‌ساز ۱">
-  <div class="slideInner">
-    <div class="eyebrow">شبیه‌ساز ۱</div>
-    <h2>🔍 Convolution تعاملی</h2>
-    <p>موقعیت فیلتر را تغییر دهید و خروجی کانولوشن را ببینید.</p>
-    <div class="sim">
-      <div class="simTitle"><i data-lucide="activity"></i> Convolution Operation</div>
-      <div class="simCanvasWrapper" style="height:400px"><canvas class="simCanvas" id="sim1Canvas"></canvas></div>
-      <div class="simControls">
-        <div class="sliderGroup">
-          <label>موقعیت افقی (x) <span class="sliderVal" id="sim1_x_val">0</span></label>
-          <input type="range" id="sim1_x" min="0" max="4" step="1" value="0">
-        </div>
-        <div class="sliderGroup">
-          <label>موقعیت عمودی (y) <span class="sliderVal" id="sim1_y_val">0</span></label>
-          <input type="range" id="sim1_y" min="0" max="4" step="1" value="0">
-        </div>
-      </div>
-      <div class="simResults">
-        <div class="simRes"><small>خروجی</small><b id="sim1_out">—</b></div>
-        <div class="simRes"><small>فیلتر</small><b id="sim1_filter">Edge</b></div>
-      </div>
-      <div class="stepInfo" id="sim1_info"><b>فیلتر:</b> لبه‌یاب افقی (Sobel). موقعیت را تغییر دهید.</div>
-    </div>
-  </div>
-</div>
+          <div class="quick-grid"><article class="quick-card panel" data-scroll="concepts"><div class="quick-number">۰۱</div><div><span>درک مسئله</span><h3>چرا MLP برای تصویر کافی نیست؟</h3><p>پارامترهای زیاد، از دست‌رفتن ساختار فضایی و نبود اشتراک وزن.</p></div><i data-lucide="arrow-up-left"></i></article><article class="quick-card panel" data-scroll="architecture"><div class="quick-number">۰۲</div><div><span>ساختن شهود</span><h3>خط لولهٔ CNN را ببینید</h3><p>از پیکسل ورودی تا طبقه‌بندی نهایی، مرحله‌به‌مرحله.</p></div><i data-lucide="arrow-up-left"></i></article><article class="quick-card panel" data-scroll="practice"><div class="quick-number">۰۳</div><div><span>تبدیل دانش به کد</span><h3>یک CNN کوچک بسازید</h3><p>نمونهٔ آمادهٔ Keras و MATLAB با توضیح هر لایه.</p></div><i data-lucide="arrow-up-left"></i></article></div>
+        </section>
 
-<!-- SLIDE 7: POOLING -->
-<div class="slide" data-topic="Pooling">
-  <div class="slideInner">
-    <div class="eyebrow">کاهش ابعاد</div>
-    <h2>⬇️ Pooling — کاهش ابعاد</h2>
-    <p>بعد از کانولوشن، Feature Map بزرگ است. Pooling آن را کوچک می‌کند بدون از دست دادن اطلاعات مهم.</p>
-    <img src="images/pooling-layer.png" alt="Pooling" class="eduImg" onclick="openImage(this.src)">
-    <div class="eduCaption">Max Pooling 2×2: از هر ۴ عدد، بزرگ‌ترین انتخاب می‌شود</div>
-    <div class="cardGrid">
-      <div class="card"><h3>Max Pooling</h3><p>بزرگ‌ترین — حفظ ویژگی‌های قوی</p></div>
-      <div class="card"><h3>Average Pooling</h3><p>میانگین — نرم‌تر</p></div>
-      <div class="card"><h3>مزیت</h3><p>کاهش محاسبات + invariance</p></div>
-    </div>
-  </div>
-</div>
+        <section class="section" id="concepts" data-label="مفاهیم پایه">
+          <div class="section-heading"><div><span class="eyebrow">01 · پایه‌های شهودی</span><h2>سه ایده که CNN را ضروری می‌کنند</h2><p>قبل از فرمول، مسئله را ببینید: تصویر فقط یک فهرست عدد نیست؛ ساختار فضایی دارد.</p></div><div class="section-count">۰۱ <span>/</span> ۰۷</div></div>
+          <div class="concept-layout"><div class="concept-list"><button class="concept-item active" data-concept="0"><span class="concept-index">۰۱</span><span><b>اشتراک وزن</b><small>یک فیلتر، در تمام تصویر</small></span><i data-lucide="chevron-left"></i></button><button class="concept-item" data-concept="1"><span class="concept-index">۰۲</span><span><b>ساختار محلی</b><small>همسایگی پیکسل‌ها مهم است</small></span><i data-lucide="chevron-left"></i></button><button class="concept-item" data-concept="2"><span class="concept-index">۰۳</span><span><b>سلسله‌مراتب ویژگی</b><small>لبه ← بافت ← شیء</small></span><i data-lucide="chevron-left"></i></button></div><div class="concept-stage panel"><div class="stage-copy"><span class="mini-label" id="conceptKicker">اصل اول · Parameter sharing</span><h3 id="conceptTitle">هر فیلتر، یک کاوشگر قابل‌استفادهٔ مجدد</h3><p id="conceptDesc">در MLP برای هر پیکسل و هر نورون وزن جدا داریم. CNN همان فیلتر کوچک را روی نواحی مختلف می‌لغزاند؛ بنابراین یک الگوی یادگرفته‌شده در هر جای تصویر قابل تشخیص است.</p><div class="metric-row"><div><strong id="conceptMetric">۹</strong><span>وزن (+۱ بایاس) برای هر فیلتر ۳×۳</span></div><div><strong>۳×۳</strong><span>پنجرهٔ محلی</span></div></div></div><div class="concept-art"><div class="grid-matrix" id="conceptMatrix"></div><div class="matrix-label">تصویر ورودی</div><div class="filter-mini">۳×۳<br><small>kernel</small></div><div class="matrix-arrow">←</div></div></div></div>
+          <figure class="fig panel" data-optional><img loading="lazy" src="images/mlp-vs-cnn-parameters.png" alt="مقایسه پارامترهای MLP و CNN" onerror="this.closest('figure').remove()"><figcaption>MLP روی تصویر ۲۲۴×۲۲۴×۳ بیش از ۱۵۰ هزار وزن برای هر نورون دارد؛ فیلتر ۳×۳ فقط ۲۷ وزن.</figcaption></figure>
+          <div class="callout warning"><i data-lucide="lightbulb"></i><div><b>شهود کلیدی</b><p>اگر تصویر ۱۰ پیکسل جابه‌جا شود، الگو هنوز همان الگوست؛ CNN این پایداری را با فیلتر مشترک بهتر یاد می‌گیرد.</p></div></div>
+          <figure class="fig panel" data-optional><img loading="lazy" src="images/receptive-field.png" alt="میدان دید در لایه‌های عمیق" onerror="this.closest('figure').remove()"><figcaption>میدان دید: هر خانهٔ لایه‌های عمیق‌تر به ناحیهٔ بزرگ‌تری از تصویر اصلی نگاه می‌کند (۳×۳ ← ۵×۵ ← ۷×۷).</figcaption></figure>
+        </section>
 
-<!-- SLIDE 8: SIM 2 -->
-<div class="slide" data-topic="شبیه‌ساز ۲">
-  <div class="slideInner">
-    <div class="eyebrow">شبیه‌ساز ۲</div>
-    <h2>⬇️ Max Pooling تعاملی</h2>
-    <p>Pooling را ببینید — از هر ۲×۲، بزرگ‌ترین انتخاب می‌شود.</p>
-    <div class="sim">
-      <div class="simTitle"><i data-lucide="trending-down"></i> Max Pooling 2×2</div>
-      <div class="simCanvasWrapper" style="height:400px"><canvas class="simCanvas" id="sim2Canvas"></canvas></div>
-      <div class="simBtns">
-        <button class="btnPrimary" id="sim2_run"><i data-lucide="play"></i> اجرا</button>
-        <button class="btnSecondary" id="sim2_reset"><i data-lucide="rotate-ccw"></i> بازنشانی</button>
-      </div>
-      <div class="simResults">
-        <div class="simRes"><small>ورودی</small><b>4×4</b></div>
-        <div class="simRes"><small>خروجی</small><b>2×2</b></div>
-        <div class="simRes"><small>کاهش</small><b>75%</b></div>
-      </div>
-      <div class="stepInfo" id="sim2_info"><b>راهنما:</b> «اجرا» را بزنید تا مراحل انتخاب بزرگ‌ترین در هر پنجره را ببینید.</div>
-    </div>
-  </div>
-</div>
+        <section class="section" id="architecture" data-label="نقشه معماری">
+          <div class="section-heading"><div><span class="eyebrow">02 · معماری</span><h2>یک CNN چگونه فکر می‌کند؟</h2><p>روی هر گره بزنید تا نقش آن مرحله و تغییر ابعاد را ببینید.</p></div><div class="section-count">۰۲ <span>/</span> ۰۷</div></div>
+          <div class="architecture-layout"><div class="arch-map panel"><div class="map-toolbar"><span><i data-lucide="route"></i> مسیر پردازش</span><button class="text-btn" id="animateArch"><i data-lucide="play"></i> پخش مسیر</button></div><div class="arch-flow" id="archFlow"><button class="arch-node active" data-arch="0"><span class="node-visual input-visual"></span><b>Input</b><small>۲۸×۲۸×۱</small></button><i class="flow-arrow" data-arrow="0" data-lucide="arrow-left"></i><button class="arch-node" data-arch="1"><span class="node-visual conv-visual"><i></i><i></i><i></i></span><b>Conv2D</b><small>۳×۳×۸</small></button><i class="flow-arrow" data-arrow="1" data-lucide="arrow-left"></i><button class="arch-node" data-arch="2"><span class="node-visual relu-visual">ƒ</span><b>ReLU</b><small>غیرخطی‌سازی</small></button><i class="flow-arrow" data-arrow="2" data-lucide="arrow-left"></i><button class="arch-node" data-arch="3"><span class="node-visual pool-visual">↓</span><b>Pooling</b><small>۱۳×۱۳×۸</small></button><i class="flow-arrow" data-arrow="3" data-lucide="arrow-left"></i><button class="arch-node" data-arch="4"><span class="node-visual flatten-visual">▦</span><b>Flatten</b><small>۱۳۵۲</small></button><i class="flow-arrow" data-arrow="4" data-lucide="arrow-left"></i><button class="arch-node" data-arch="5"><span class="node-visual output-visual">10</span><b>Output</b><small>احتمال کلاس‌ها</small></button></div><div class="arch-progress"><span id="archProgress"></span></div></div><div class="arch-detail panel"><div class="detail-label" id="archDetailLabel">مرحلهٔ ۱ از ۶</div><h3 id="archDetailTitle">Input · تصویر ورودی</h3><p id="archDetailText">تصویر خام به شبکه وارد می‌شود. در MNIST، هر نمونه یک ماتریس ۲۸×۲۸ تک‌کاناله است.</p><div class="shape-card"><span>شکل تنسور</span><strong id="archShape">۲۸ × ۲۸ × ۱</strong><small id="archRule">هنوز هیچ ویژگی‌ای استخراج نشده است.</small></div><div class="detail-tip"><i data-lucide="info"></i><span id="archTip">این مرحله فقط داده را به قالب عددی استاندارد آماده می‌کند.</span></div></div></div>
+          <figure class="fig panel" data-optional><img loading="lazy" src="images/padding-stride.png" alt="اثر padding و stride" onerror="this.closest('figure').remove()"><figcaption>Padding و Stride اندازهٔ خروجی را کنترل می‌کنند: (n+2p−f)/s + 1.</figcaption></figure>
+          <div class="image-strip panel"><img loading="lazy" src="images/cnn-architecture.png" alt="نمای خط لولهٔ معماری CNN"><div><span class="mini-label">نمای کلی</span><h3>عمق بیشتر، ویژگی‌های انتزاعی‌تر</h3><p>لایه‌های ابتدایی لبه و بافت را می‌بینند؛ لایه‌های انتهایی به اجزای شیء و کلاس نزدیک می‌شوند.</p></div></div>
+        </section>
 
-<!-- SLIDE 9: CNN ARCH -->
-<div class="slide" data-topic="CNN Architecture">
-  <div class="slideInner">
-    <div class="eyebrow">معماری کامل</div>
-    <h2>🏗 CNN Architecture</h2>
-    <img src="images/cnn-architecture.png" alt="CNN architecture" class="eduImg" onclick="openImage(this.src)">
-    <div class="eduCaption">خط لوله CNN: تصویر → Conv → Pool → Conv → Pool → Flatten → FC → خروجی</div>
-    <div class="cardGrid">
-      <div class="card"><h3>🔍 Conv</h3><p>استخراج ویژگی</p></div>
-      <div class="card"><h3>⬇️ Pool</h3><p>کاهش ابعاد</p></div>
-      <div class="card"><h3>📏 Flatten</h3><p>تبدیل به بردار</p></div>
-      <div class="card"><h3>🧠 FC</h3><p>طبقه‌بندی نهایی</p></div>
-    </div>
-  </div>
-</div>
+        <section class="section" id="labs" data-label="آزمایشگاه تعاملی">
+          <div class="section-heading"><div><span class="eyebrow">03 · آزمایشگاه</span><h2>یادگیری با دست‌کاری پارامترها</h2><p>خروجی را پیش‌بینی کنید، کنترل را تغییر دهید و دلیل هر عدد را دنبال کنید.</p></div><div class="section-count">۰۳ <span>/</span> ۰۷</div></div>
+          <div class="lab-tabs" role="tablist"><button class="lab-tab active" data-lab="conv"><span>۱</span> Convolution</button><button class="lab-tab" data-lab="pool"><span>۲</span> Max Pooling</button><button class="lab-tab" data-lab="features"><span>۳</span> Feature Maps</button></div>
+          <div class="lab-panel active" id="lab-conv"><div class="lab-head"><div><span class="mini-label">موتور محاسبهٔ زنده</span><h3>فیلتر را روی تصویر بلغزانید</h3></div><div class="live-pill"><span></span> Live</div></div><div class="lab-grid"><div class="canvas-wrap"><canvas id="convCanvas" aria-label="شبیه‌ساز کانولوشن"></canvas></div><div class="lab-controls"><div class="control-card"><label for="kernelSelect">نوع فیلتر</label><select id="kernelSelect"><option value="edge">Sobel · لبه‌یاب افقی</option><option value="blur">Blur · نرم‌کننده</option><option value="sharpen">Sharpen · تقویت‌کننده</option></select></div><div class="range-card"><div><label for="convX">موقعیت افقی</label><b id="convXVal">۰</b></div><input id="convX" type="range" min="0" max="2" value="0"></div><div class="range-card"><div><label for="convY">موقعیت عمودی</label><b id="convYVal">۰</b></div><input id="convY" type="range" min="0" max="2" value="0"></div><div class="result-card"><span>حاصل ضرب نقطه‌ای</span><strong id="convResult">۰</strong><small id="convInterpretation">پنجره را جابه‌جا کنید</small></div></div></div><figure class="fig"><img loading="lazy" src="images/conv-layer.png" alt="کانولوشن: لغزاندن کرنل ۳×۳ روی تصویر"><figcaption>کرنل ۳×۳ روی هر ناحیه می‌لغزد و یک خانه از Feature Map می‌سازد.</figcaption></figure><div class="lab-footer"><span><i data-lucide="mouse-pointer-2"></i> هر خانه = یک پیکسل</span><span><i data-lucide="focus"></i> ناحیهٔ فیروزه‌ای = پنجرهٔ فعال</span><span><i data-lucide="calculator"></i> خروجی = Σ (پیکسل × کرنل)</span></div></div>
+          <div class="lab-panel" id="lab-pool"><div class="lab-head"><div><span class="mini-label">کاهش ابعاد، حفظ سیگنال</span><h3>بیشینهٔ هر پنجره را انتخاب کنید</h3></div><button class="btn btn-primary btn-small" id="runPool"><i data-lucide="play"></i> اجرای مرحله‌ای</button></div><div class="lab-grid"><div class="canvas-wrap"><canvas id="poolCanvas" aria-label="شبیه‌ساز مکس پولینگ"></canvas></div><div class="lab-controls"><div class="result-card"><span>پنجرهٔ در حال پردازش</span><strong id="poolStep">—</strong><small id="poolExplain">برای شروع اجرا را بزنید.</small></div><div class="metric-card"><span>ورودی</span><b>۴ × ۴</b><small>۱۶ مقدار</small></div><div class="metric-card"><span>خروجی</span><b>۲ × ۲</b><small>۴ مقدار</small></div><div class="metric-card green"><span>کاهش فضایی</span><b>۷۵٪</b><small>با stride = ۲</small></div></div></div><figure class="fig"><img loading="lazy" src="images/pooling-layer.png" alt="Max Pooling با پنجره ۲×۲"><figcaption>در هر پنجره فقط بزرگ‌ترین مقدار می‌ماند؛ ابعاد نصف و محاسبات یک‌چهارم می‌شود.</figcaption></figure><div class="lab-footer"><span><i data-lucide="square-dashed"></i> هر قاب = پنجرهٔ ۲×۲</span><span><i data-lucide="badge-check"></i> خانهٔ طلایی = بیشینه</span></div></div>
+          <div class="lab-panel" id="lab-features"><div class="lab-head"><div><span class="mini-label">سلسله‌مراتب ویژگی‌ها</span><h3>شبکه در هر عمق چه می‌بیند؟</h3></div><div class="feature-depth"><button class="depth-btn active" data-depth="0">ابتدایی</button><button class="depth-btn" data-depth="1">میانی</button><button class="depth-btn" data-depth="2">عمیق</button></div></div><div class="feature-view"><div class="feature-image"><img id="featureImg" loading="lazy" src="images/feature-maps.png" alt="نقشه‌های ویژگی"><div class="feature-overlay" id="featureOverlay">Layer 01</div></div><div class="feature-copy"><span class="mini-label" id="featureKicker">Layer 01 · Edge detectors</span><h3 id="featureTitle">لبه‌ها و خطوط</h3><p id="featureText">اولین فیلترها به تغییرات روشنایی حساس‌اند: خط افقی، عمودی، گوشه و کنتراست.</p><div class="depth-meter"><span class="active"></span><span></span><span></span></div><div class="callout small"><i data-lucide="eye"></i><span id="featureTip">این ویژگی‌ها هنوز معنای «گربه» یا «چرخ» ندارند؛ فقط الگوهای محلی‌اند.</span></div></div></div></div>
+        </section>
 
-<!-- SLIDE 10: FEATURE MAPS -->
-<div class="slide" data-topic="Feature Maps">
-  <div class="slideInner">
-    <div class="eyebrow">چه چیزی یاد می‌گیرد؟</div>
-    <h2>🎨 Feature Maps</h2>
-    <p>لایه‌های اولیه، لبه‌ها را یاد می‌گیرند. لایه‌های میانی، بافت‌ها. لایه‌های عمیق، اشیاء کامل.</p>
-    <img src="images/feature-maps.png" alt="Feature maps" class="eduImg" onclick="openImage(this.src)">
-    <div class="eduCaption">هر فیلتر یک ویژگی خاص را تشخیص می‌دهد</div>
-    <div class="cardGrid">
-      <div class="card"><h3>لایه ۱</h3><p>لبه‌ها، خطوط</p></div>
-      <div class="card"><h3>لایه ۲-۳</h3><p>بافت، گوشه</p></div>
-      <div class="card"><h3>لایه ۴-۵</h3><p>اشیاء، اجزاء</p></div>
-    </div>
-  </div>
-</div>
+        <section class="section" id="models" data-label="مدل‌ها">
+          <div class="section-heading"><div><span class="eyebrow">04 · تکامل مدل‌ها</span><h2>از LeNet تا Vision Transformer</h2><p>هر نسل، یک گلوگاه تازه را هدف گرفت: عمق، هزینه، پایداری یا مقیاس‌پذیری.</p></div><div class="section-count">۰۴ <span>/</span> ۰۷</div></div>
+          <div class="model-timeline"><article class="model-card"><div class="model-year">۱۹۹۸</div><div class="model-icon teal-icon"><i data-lucide="fingerprint"></i></div><h3>LeNet-5</h3><p>تشخیص ارقام دست‌نویس؛ الگوی اولیهٔ Conv → Pool → FC.</p><span class="model-tag">شروع مسیر</span></article><article class="model-card featured"><div class="model-year">۲۰۱۲</div><div class="model-icon gold-icon"><i data-lucide="zap"></i></div><h3>AlexNet</h3><p>پیروزی بزرگ در ImageNet با GPU، ReLU و افزایش داده.</p><span class="model-tag">نقطهٔ عطف</span></article><article class="model-card"><div class="model-year">۲۰۱۴</div><div class="model-icon purple-icon"><i data-lucide="layers-2"></i></div><h3>VGG-16</h3><p>بلوک‌های منظم ۳×۳؛ ساده اما عمیق و پرهزینه.</p><span class="model-tag">عمق بیشتر</span></article><article class="model-card"><div class="model-year">۲۰۱۵</div><div class="model-icon blue-icon"><i data-lucide="git-branch"></i></div><h3>ResNet</h3><p>اتصال میان‌بر؛ کاهش مشکل افت دقت و گرادیان در شبکه‌های بسیار عمیق.</p><span class="model-tag">skip connection</span></article><article class="model-card"><div class="model-year">۲۰۲۰</div><div class="model-icon pink-icon"><i data-lucide="scan-line"></i></div><h3>ViT</h3><p>تقسیم تصویر به patch و استفاده از Transformer برای وابستگی‌های دور.</p><span class="model-tag">افق تازه</span></article></div>
+          <div class="fig-row"><figure class="fig panel"><img loading="lazy" src="images/resnet-architecture.png" alt="بلوک residual با اتصال میان‌بر"><figcaption><b>بلوک Residual:</b> خروجی = F(x) + x؛ مسیر میان‌بر اجازه می‌دهد گرادیان راحت‌تر برگردد.</figcaption></figure><figure class="fig panel"><img loading="lazy" src="images/cnn-applications.png" alt="کاربردهای CNN"><figcaption><b>کاربردها:</b> پزشکی، خودروی خودران، تشخیص چهره، کشاورزی و صنعت.</figcaption></figure></div>
+          <figure class="fig panel" data-optional><img loading="lazy" src="images/vit-patches.png" alt="تقسیم تصویر به patch در ViT" onerror="this.closest('figure').remove()"><figcaption>ViT تصویر را به patch تقسیم می‌کند و هر patch مثل یک «کلمه» وارد Transformer می‌شود.</figcaption></figure>
+          <div class="compare-panel panel"><div class="compare-head"><div><span class="mini-label">مقایسهٔ سریع</span><h3>برای هر مسئله، انتخاب هوشمندانه</h3></div><label class="switch-label"><input type="checkbox" id="highlightResnet"><span class="switch"></span> برجسته‌کردن ResNet</label></div><div class="compare-table"><div class="compare-row header"><span>معماری</span><span>ایدهٔ کلیدی</span><span>مزیت</span><span>هزینه / نکته</span></div><div class="compare-row"><b>LeNet-5</b><span>Conv + Pool</span><span class="good">ساده و آموزشی</span><span>مقیاس کوچک</span></div><div class="compare-row"><b>AlexNet</b><span>GPU + ReLU</span><span class="good">دقت ImageNet</span><span>پارامتر زیاد</span></div><div class="compare-row"><b>VGG-16</b><span>۳×۳ تکرارشونده</span><span class="good">الگوی منظم</span><span>محاسبات سنگین</span></div><div class="compare-row resnet-row"><b>ResNet</b><span>Skip connection</span><span class="good">عمق و پایداری</span><span>بلوک‌های residual</span></div><div class="compare-row"><b>ViT</b><span>Patch + Attention</span><span class="good">وابستگی دور</span><span>دادهٔ بیشتر</span></div></div></div>
+        </section>
 
-<!-- SLIDE 11: AlexNet VGG ResNet -->
-<div class="slide" data-topic="معماری‌های مشهور">
-  <div class="slideInner">
-    <div class="eyebrow">تاریخچه</div>
-    <h2>🏛 معماری‌های مشهور</h2>
-    <div class="tableWrap">
-      <table>
-        <thead><tr><th>مدل</th><th>سال</th><th>ویژگی</th></tr></thead>
-        <tbody>
-          <tr><td><b>LeNet-5</b></td><td>۱۹۹۸</td><td>اولین CNN موفق (دست‌نویس)</td></tr>
-          <tr><td><b>AlexNet</b></td><td>۲۰۱۲</td><td>انقلاب ImageNet — GPU</td></tr>
-          <tr><td><b>VGG-16</b></td><td>۲۰۱۴</td><td>فیلترهای ۳×۳، شبکه عمیق</td></tr>
-          <tr><td><b>ResNet</b></td><td>۲۰۱۵</td><td>Skip Connections — ۱۵۲ لایه</td></tr>
-          <tr><td><b>EfficientNet</b></td><td>۲۰۱۹</td><td>معماری جست‌وجو شده</td></tr>
-          <tr><td><b>ViT</b></td><td>۲۰۲۰</td><td>Transformer برای تصویر</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div>
+        <section class="section" id="practice" data-label="پیاده‌سازی">
+          <div class="section-heading"><div><span class="eyebrow">05 · کارگاه پیاده‌سازی</span><h2>دانش را به یک مدل کوچک تبدیل کنید</h2><p>دو مسیر آماده برای ساخت CNN روی MNIST؛ توضیح هر قطعه را کنار کد ببینید.</p></div><div class="section-count">۰۵ <span>/</span> ۰۷</div></div>
+          <figure class="fig panel"><img loading="lazy" src="images/keras-tensorflow.png" alt="لایه‌های Keras و TensorFlow"><figcaption>در Keras هر لایه یک بلوک است؛ خروجی هر لایه ورودی لایهٔ بعد می‌شود.</figcaption></figure>
+          <div class="practice-grid"><div class="code-panel panel"><div class="code-head"><div class="code-tabs"><button class="code-tab active" data-code="python">Python · Keras</button><button class="code-tab" data-code="matlab">MATLAB</button></div><button class="copy-btn" id="copyCode"><i data-lucide="copy"></i> کپی کد</button></div><div class="code-body"><pre id="code-python" class="code-block active"><code><span class="kw">import</span> tensorflow <span class="kw">as</span> tf
+<span class="kw">from</span> tensorflow.keras <span class="kw">import</span> layers, models
 
-<!-- SLIDE 12: RESNET -->
-<div class="slide" data-topic="ResNet">
-  <div class="slideInner">
-    <div class="eyebrow">نوآوری</div>
-    <h2>🔗 ResNet — Skip Connections</h2>
-    <p>وقتی شبکه خیلی عمیق می‌شود، گرادیان محو می‌شود. ResNet با <b>اتصال میان‌بر</b> این مشکل را حل کرد.</p>
-    <img src="images/resnet-architecture.png" alt="ResNet" class="eduImg" onclick="openImage(this.src)">
-    <div class="eduCaption">اتصال میان‌بر: گرادیان مستقیماً به لایه‌های اولیه می‌رسد</div>
-    <div class="formulaBox">
-      $$\mathbf{y} = F(\mathbf{x}) + \mathbf{x}$$
-      <span class="lbl">Residual Block — خروجی + ورودی</span>
-    </div>
-  </div>
-</div>
+<span class="com"># ۱) آماده‌سازی داده: نرمال‌سازی و افزودن کانال</span>
+(X_train, y_train), (X_test, y_test) = tf.keras.datasets.mnist.load_data()
+X_train = X_train[..., <span class="num">None</span>] / <span class="num">255.0</span>
+X_test  = X_test[..., <span class="num">None</span>] / <span class="num">255.0</span>
 
-<!-- SLIDE 13: SIM 3 -->
-<div class="slide" data-topic="شبیه‌ساز ۳">
-  <div class="slideInner">
-    <div class="eyebrow">شبیه‌ساز ۳</div>
-    <h2>🎯 CNN برای تشخیص</h2>
-    <p>یک CNN کوچک را روی داده‌های تصویری ساده آموزش دهید.</p>
-    <div class="sim">
-      <div class="simTitle"><i data-lucide="scan-face"></i> CNN Detection Demo</div>
-      <div class="simCanvasWrapper" style="height:400px"><canvas class="simCanvas" id="sim3Canvas"></canvas></div>
-      <div class="simBtns">
-        <button class="btnPrimary" id="sim3_run"><i data-lucide="play"></i> اجرای تشخیص</button>
-        <button class="btnSecondary" id="sim3_reset"><i data-lucide="rotate-ccw"></i> بازنشانی</button>
-      </div>
-      <div class="simResults">
-        <div class="simRes"><small>وضعیت</small><b id="sim3_status">آماده</b></div>
-        <div class="simRes"><small>دقت</small><b id="sim3_acc">—</b></div>
-        <div class="simRes"><small>تصاویر</small><b id="sim3_count">0</b></div>
-      </div>
-      <div class="stepInfo" id="sim3_info"><b>راهنما:</b> «اجرا» را بزنید تا CNN چند تصویر را پردازش کند.</div>
-    </div>
-  </div>
-</div>
+<span class="com"># ۲) خط لولهٔ CNN (۲۸×۲۸ ← ۲۶×۲۶×۸ ← ۱۳×۱۳×۸ ← ۱۳۵۲ ← ۱۰)</span>
+model = models.Sequential([
+  layers.Input(shape=(<span class="num">28</span>, <span class="num">28</span>, <span class="num">1</span>)),
+  layers.Conv2D(<span class="num">8</span>, (<span class="num">3</span>, <span class="num">3</span>), activation=<span class="str">'relu'</span>),
+  layers.MaxPooling2D((<span class="num">2</span>, <span class="num">2</span>)),
+  layers.Flatten(),
+  layers.Dense(<span class="num">10</span>, activation=<span class="str">'softmax'</span>)
+])
+model.summary()  <span class="com"># تعداد پارامترها را بررسی کنید: ۸۰ + ۱۳٬۵۲۰</span>
 
-<!-- SLIDE 14: TRANSFER LEARNING -->
-<div class="slide" data-topic="Transfer Learning">
-  <div class="slideInner">
-    <div class="eyebrow">یادگیری انتقالی</div>
-    <h2>🔄 Transfer Learning</h2>
-    <p>می‌توانید یک شبکه از پیش آموزش‌دیده (مثلاً ResNet روی ImageNet) را بردارید و فقط لایه‌های آخر را برای وظیفه خودتان آموزش دهید.</p>
-    <img src="images/transfer-learning.png" alt="Transfer learning" class="eduImg" onclick="openImage(this.src)">
-    <div class="eduCaption">لایه‌های پایه یخ‌زده — فقط آخرین لایه‌ها آموزش می‌بینند</div>
-    <div class="cardGrid">
-      <div class="card"><h3>🎯 مزیت</h3><p>با داده کم، دقت بالا</p></div>
-      <div class="card"><h3>⚡ سرعت</h3><p>آموزش سریع‌تر</p></div>
-      <div class="card"><h3>💰 هزینه</h3><p>GPU کمتر</p></div>
-    </div>
-  </div>
-</div>
-
-<!-- SLIDE 15: DATA AUGMENTATION -->
-<div class="slide" data-topic="Data Augmentation">
-  <div class="slideInner">
-    <div class="eyebrow">افزایش داده</div>
-    <h2>🔄 Data Augmentation</h2>
-    <p>برای جلوگیری از Overfitting، از هر تصویر چند نسخه تغییر یافته می‌سازیم.</p>
-    <img src="images/image-augmentation.png" alt="Data augmentation" class="eduImg" onclick="openImage(this.src)">
-    <div class="eduCaption">چرخش، برش، تغییر نور — همه بدون داده جدید</div>
-    <div class="cardGrid">
-      <div class="card"><h3>Rotation</h3><p>چرخش</p></div>
-      <div class="card"><h3>Flip</h3><p>آینه</p></div>
-      <div class="card"><h3>Crop</h3><p>برش</p></div>
-      <div class="card"><h3>Brightness</h3><p>روشنایی</p></div>
-    </div>
-  </div>
-</div>
-
-<!-- SLIDE 16: APPLICATIONS -->
-<div class="slide" data-topic="کاربردها">
-  <div class="slideInner">
-    <div class="eyebrow">کاربردها</div>
-    <h2>🔧 CNN در مکانیک</h2>
-    <img src="images/cnn-applications.png" alt="CNN applications" class="eduImg" onclick="openImage(this.src)">
-    <div class="eduCaption">از تشخیص عیب تا خودران</div>
-    <div class="cardGrid">
-      <div class="card"><h3>تشخیص عیب بلبرینگ</h3><p>از تصویر سطح</p></div>
-      <div class="card"><h3>تشخیص ترک</h3><p>در قطعات صنعتی</p></div>
-      <div class="card"><h3>کیفیت جوش</h3><p>بازرسی جوش</p></div>
-      <div class="card"><h3>رباتیک</h3><p>تشخیص اشیاء</p></div>
-    </div>
-  </div>
-</div>
-
-<!-- SLIDE 17: CODE -->
-<div class="slide" data-topic="کد">
-  <div class="slideInner">
-    <div class="eyebrow">کدنویسی</div>
-    <h2>💻 CNN — MATLAB و Python (Keras)</h2>
-    <div class="codeTabs">
-      <div class="codeTabsNav">
-        <button class="codeTabBtn active" data-code="matlab">MATLAB</button>
-        <button class="codeTabBtn" data-code="python">Python (Keras)</button>
-      </div>
-      <div class="codePane active" id="code-matlab">
-<pre><span class="com">% CNN ساده برای تشخیص ارقام</span>
+<span class="com"># ۳) آموزش و ارزیابی روی داده‌ای که مدل ندیده است</span>
+model.compile(optimizer=<span class="str">'adam'</span>, loss=<span class="str">'sparse_categorical_crossentropy'</span>, metrics=[<span class="str">'accuracy'</span>])
+model.fit(X_train, y_train, epochs=<span class="num">5</span>, validation_split=<span class="num">0.1</span>)
+test_loss, test_acc = model.evaluate(X_test, y_test)
+<span class="kw">print</span>(<span class="str">f'Test accuracy: {test_acc:.3f}'</span>)</code></pre><pre id="code-matlab" class="code-block"><code><span class="com">% ۱) لایه‌های CNN برای ارقام</span>
 layers = [
-    <span class="fn">imageInputLayer</span>([<span class="num">28</span> <span class="num">28</span> <span class="num">1</span>])
-    <span class="fn">convolution2dLayer</span>(<span class="num">3</span>, <span class="num">8</span>, <span class="str">'Padding'</span>, <span class="str">'same'</span>)
-    <span class="fn">reluLayer</span>()
-    <span class="fn">maxPooling2dLayer</span>(<span class="num">2</span>, <span class="str">'Stride'</span>, <span class="num">2</span>)
-    <span class="fn">convolution2dLayer</span>(<span class="num">3</span>, <span class="num">16</span>, <span class="str">'Padding'</span>, <span class="str">'same'</span>)
-    <span class="fn">reluLayer</span>()
-    <span class="fn">maxPooling2dLayer</span>(<span class="num">2</span>, <span class="str">'Stride'</span>, <span class="num">2</span>)
-    <span class="fn">fullyConnectedLayer</span>(<span class="num">10</span>)
-    <span class="fn">softmaxLayer</span>()
-    <span class="fn">classificationLayer</span>()
+  imageInputLayer([<span class="num">28</span> <span class="num">28</span> <span class="num">1</span>])
+  convolution2dLayer(<span class="num">3</span>, <span class="num">8</span>, <span class="str">'Padding'</span>, <span class="str">'same'</span>)
+  reluLayer()
+  maxPooling2dLayer(<span class="num">2</span>, <span class="str">'Stride'</span>, <span class="num">2</span>)
+  fullyConnectedLayer(<span class="num">10</span>)
+  softmaxLayer()
+  classificationLayer()
 ];
 
-options = <span class="fn">trainingOptions</span>(<span class="str">'sgdm'</span>, <span class="str">'MaxEpochs'</span>, <span class="num">10</span>, ...
-    <span class="str">'MiniBatchSize'</span>, <span class="num">128</span>, <span class="str">'Plots'</span>, <span class="str">'training-progress'</span>);
+<span class="com">% ۲) تنظیمات آموزش</span>
+options = trainingOptions(<span class="str">'sgdm'</span>, <span class="str">'MaxEpochs'</span>, <span class="num">10</span>, ...
+  <span class="str">'MiniBatchSize'</span>, <span class="num">128</span>, <span class="str">'Plots'</span>, <span class="str">'training-progress'</span>);
 
-net = <span class="fn">trainNetwork</span>(imdsTrain, layers, options);</pre>
+net = trainNetwork(imdsTrain, layers, options);</code></pre></div><div class="code-steps"><button class="code-step active" data-step="0"><span>۱</span><b>داده</b><small>نرمال‌سازی پیکسل</small></button><button class="code-step" data-step="1"><span>۲</span><b>ویژگی</b><small>Conv + ReLU</small></button><button class="code-step" data-step="2"><span>۳</span><b>کاهش</b><small>Pooling</small></button><button class="code-step" data-step="3"><span>۴</span><b>خروجی</b><small>Softmax</small></button></div></div><div class="practice-side"><article class="lab-mini panel"><div class="mini-visual transfer"><img loading="lazy" src="images/transfer-learning.png" alt="انتقال یادگیری"></div><span class="mini-label">آزمایش کاربردی ۰۱</span><h3>Transfer Learning</h3><p>لایه‌های پایهٔ ResNet را ثابت نگه دارید و فقط سرِ مدل را برای تشخیص عیب جدید آموزش دهید.</p><div class="freeze-row"><span class="freeze active">Frozen</span><span class="freeze active">Frozen</span><span class="freeze active">Frozen</span><span class="freeze train">Train</span></div></article><article class="lab-mini panel"><div class="mini-visual augment"><img loading="lazy" src="images/image-augmentation.png" alt="افزایش داده"></div><span class="mini-label">آزمایش کاربردی ۰۲</span><h3>Data Augmentation</h3><p>چرخش، برش و تغییر نور، تنوع مصنوعی می‌سازند تا مدل حفظ‌کردن نمونه‌ها را یاد نگیرد.</p><div class="augment-chips"><span>↻ Rotation</span><span>◫ Crop</span><span>☼ Brightness</span></div></article></div></div>
+        </section>
+
+        <section class="section" id="assignments" data-label="تمرین و ارزیابی">
+          <div class="section-heading"><div><span class="eyebrow">06 · تثبیت یادگیری</span><h2>حالا نوبت شماست</h2><p>تمرین‌ها را کامل کنید؛ وضعیت آن‌ها روی داشبورد ذخیره می‌شود.</p></div><div class="section-count">۰۶ <span>/</span> ۰۷</div></div>
+          <div class="panel mistakes"><div class="assign-head"><span>اشتباهات رایج</span><strong>۶ مورد</strong></div>
+<details><summary>Pooling هم وزن یاد می‌گیرد؟</summary><p>خیر. Max Pooling پارامتر آموزشی ندارد؛ فقط بیشینه را انتخاب می‌کند.</p></details>
+<details><summary>تعداد پارامترهای Conv چطور حساب می‌شود؟</summary><p>(f×f×C<sub>in</sub> + ۱) × C<sub>out</sub>. مثلاً Conv ‏۳×۳ با ۱ کانال ورودی و ۸ فیلتر: (۹+۱)×۸ = ۸۰.</p></details>
+<details><summary>چرا بعد از Conv، ReLU لازم است؟</summary><p>بدون غیرخطی‌سازی، چند لایهٔ پشت‌سرهم از نظر توان بیان معادل یک لایهٔ خطی‌اند.</p></details>
+<details><summary>آیا کرنل در Conv برعکس می‌شود؟</summary><p>در ریاضیات بله، اما در کتابخانه‌های یادگیری عمیق عملاً cross-correlation محاسبه می‌شود؛ چون وزن‌ها آموخته می‌شوند فرقی در نتیجه ندارد.</p></details>
+<details><summary>دقت آموزش بالا یعنی مدل خوب است؟</summary><p>نه. باید دقت validation/test را ببینید؛ فاصلهٔ زیاد نشانهٔ overfitting است و Augmentation یا Dropout کمک می‌کند.</p></details>
+<details><summary>داده‌ها را نرمال نکنیم چه می‌شود؟</summary><p>آموزش کندتر و ناپایدارتر می‌شود. آموزش و تست باید دقیقاً با یک روش پیش‌پردازش شوند.</p></details></div>
+          <figure class="fig panel" data-optional><img loading="lazy" src="images/industrial-defect-detection.png" alt="تشخیص عیب صنعتی با CNN" onerror="this.closest('figure').remove()"><figcaption>سناریوی تمرین ۵: دوربین، CNN و تصمیم «سالم / معیوب» برای بلبرینگ.</figcaption></figure>
+          <div class="quiz panel" id="quiz"><div class="assign-head"><span>خودآزمون سریع</span><strong id="quizScore">۰ از ۳</strong></div>
+<div class="q" data-ans="1"><p>خروجی Conv با ورودی ۲۸×۲۸، کرنل ۳×۳، stride=۱ و بدون padding چند در چند است؟</p><button>۲۸×۲۸</button><button>۲۶×۲۶</button><button>۱۴×۱۴</button><small></small></div>
+<div class="q" data-ans="0"><p>کدام مزیت CNN نسبت به MLP در تصویر مهم‌تر است؟</p><button>اشتراک وزن و اتصال محلی</button><button>حذف کامل تابع فعال‌سازی</button><button>نیاز نداشتن به داده</button><small></small></div>
+<div class="q" data-ans="2"><p>اتصال میان‌بر در ResNet چه کمکی می‌کند؟</p><button>کاهش تعداد کلاس‌ها</button><button>بزرگ‌کردن تصویر ورودی</button><button>آموزش آسان‌تر شبکه‌های عمیق</button><small></small></div></div>
+          <div class="assignment-layout"><div class="assignment-list panel"><div class="assign-head"><span>تمرین‌های جلسه</span><strong id="assignCount">۰ از ۶</strong></div><label class="task"><input type="checkbox" data-task="0"><span class="check"></span><span><b>مفهومی</b> سه دلیل نامناسب‌بودن MLP برای تصویر را بنویسید.</span><em>۱۰ دقیقه</em></label><label class="task"><input type="checkbox" data-task="1"><span class="check"></span><span><b>محاسباتی</b> خروجی Conv برای یک کرنل ۳×۳ را دستی محاسبه کنید.</span><em>۱۵ دقیقه</em></label><label class="task"><input type="checkbox" data-task="2"><span class="check"></span><span><b>کدنویسی</b> CNN کوچک MNIST را در Colab اجرا کنید.</span><em>۳۰ دقیقه</em></label><label class="task"><input type="checkbox" data-task="3"><span class="check"></span><span><b>مقایسه</b> AlexNet، VGG و ResNet را در یک جدول مقایسه کنید.</span><em>۲۰ دقیقه</em></label><label class="task"><input type="checkbox" data-task="4"><span class="check"></span><span><b>کاربرد صنعتی</b> یک سناریوی تشخیص ترک یا عیب بلبرینگ طراحی کنید.</span><em>۲۵ دقیقه</em></label><label class="task"><input type="checkbox" data-task="5"><span class="check"></span><span><b>چالش</b> توضیح دهید چه زمانی ViT می‌تواند از CNN بهتر باشد.</span><em>۱۵ دقیقه</em></label></div><div class="resource-panel"><div class="resource-hero"><i data-lucide="library-big"></i><span>کتابخانهٔ جلسه</span></div><a href="https://keras.io/examples/vision/" target="_blank" rel="noreferrer"><span><i data-lucide="external-link"></i><b>Keras Vision Examples</b><small>مثال‌های رسمی بینایی ماشین</small></span><i data-lucide="arrow-up-left"></i></a><a href="https://arxiv.org/abs/1512.03385" target="_blank" rel="noreferrer"><span><i data-lucide="file-text"></i><b>Deep Residual Learning</b><small>مقالهٔ اصلی ResNet</small></span><i data-lucide="arrow-up-left"></i></a><a href="https://colab.research.google.com/" target="_blank" rel="noreferrer"><span><i data-lucide="terminal-square"></i><b>Google Colab</b><small>محیط اجرای تمرین</small></span><i data-lucide="arrow-up-left"></i></a><div class="email-note"><i data-lucide="mail"></i><span>تحویل HW10<br><b>arcslab.uth@gmail.com</b></span></div></div></div>
+        </section>
+
+        <section class="section closing-section" id="closing" data-label="پایان"><div class="closing-card panel"><div class="closing-orb"><i data-lucide="sparkles"></i></div><span class="eyebrow">پایان جلسه ۱۰</span><h2>اکنون می‌توانید تصویر را به ویژگی تبدیل کنید.</h2><p>در جلسهٔ بعد، همین نگاه را به دنیای زنده می‌بریم: MediaPipe، تشخیص چهره و بینایی ماشین بلادرنگ.</p><button class="btn btn-primary" data-scroll="overview"><i data-lucide="arrow-up"></i> بازگشت به داشبورد</button><div class="next-session"><span>جلسهٔ بعد</span><b>MediaPipe & Real-time CV</b><i data-lucide="arrow-left"></i></div></div></section>
       </div>
-      <div class="codePane" id="code-python">
-<pre><span class="kw">import</span> numpy <span class="kw">as</span> np
-<span class="kw">from</span> tensorflow.keras <span class="kw">import</span> layers, models
-<span class="kw">from</span> tensorflow.keras.datasets <span class="kw">import</span> mnist
-
-<span class="com"># داده</span>
-(X_train, y_train), (X_test, y_test) = mnist.load_data()
-X_train = X_train[..., np.newaxis] / <span class="num">255.0</span>
-X_test = X_test[..., np.newaxis] / <span class="num">255.0</span>
-
-<span class="com"># CNN</span>
-model = models.Sequential([
-    layers.Conv2D(<span class="num">8</span>, (<span class="num">3</span>,<span class="num">3</span>), activation=<span class="str">'relu'</span>, padding=<span class="str">'same'</span>, input_shape=(<span class="num">28</span>,<span class="num">28</span>,<span class="num">1</span>)),
-    layers.MaxPooling2D((<span class="num">2</span>,<span class="num">2</span>)),
-    layers.Conv2D(<span class="num">16</span>, (<span class="num">3</span>,<span class="num">3</span>), activation=<span class="str">'relu'</span>, padding=<span class="str">'same'</span>),
-    layers.MaxPooling2D((<span class="num">2</span>,<span class="num">2</span>)),
-    layers.Flatten(),
-    layers.Dense(<span class="num">10</span>, activation=<span class="str">'softmax'</span>)
-])
-
-model.<span class="fn">compile</span>(optimizer=<span class="str">'adam'</span>, loss=<span class="str">'sparse_categorical_crossentropy'</span>, metrics=[<span class="str">'accuracy'</span>])
-model.<span class="fn">fit</span>(X_train, y_train, epochs=<span class="num">5</span>, validation_split=<span class="num">0.1</span>)</pre>
-      </div>
-    </div>
+    </main>
   </div>
-</div>
 
-<!-- SLIDE 18: FORMULAS -->
-<div class="slide" data-topic="فرمول‌ها">
-  <div class="slideInner">
-    <div class="eyebrow">فرمول‌های کلیدی</div>
-    <h2>📐 فرمول‌های جلسه ۱۰</h2>
-    <div class="formulaBox" style="font-size:17px">
-      $$(I * K)(i,j) = \sum_{m}\sum_{n} I(i+m, j+n) \cdot K(m,n)$$
-      <span class="lbl">عملیات کانولوشن ۲بعدی</span>
-    </div>
-    <div class="formulaBox" style="font-size:17px">
-      $$H_{out} = \left\lfloor \frac{H_{in} - K + 2P}{S} \right\rfloor + 1$$
-      <span class="lbl">ابعاد خروجی Conv — $K$ فیلتر، $P$ padding، $S$ stride</span>
-    </div>
-    <div class="formulaBox" style="font-size:17px">
-      $$y = F(\mathbf{x}) + \mathbf{x}$$
-      <span class="lbl">Residual Block</span>
-    </div>
-  </div>
-</div>
-
-<!-- SLIDE 19: EXERCISES -->
-<div class="slide" data-topic="تمرین‌ها">
-  <div class="slideInner">
-    <div class="eyebrow">تمرین‌های جلسه ۱۰</div>
-    <h2>📝 تکالیف — ۴ بخش</h2>
-    <div class="exercises">
-      <div class="exSection ex-yellow">
-        <div class="exHeader"><div class="exIcon" style="color:#ffcc33"><i data-lucide="help-circle"></i></div><h4>الف) سؤالات مفهومی</h4></div>
-        <ul class="exList">
-          <li><span class="exNum">۱</span>چرا MLP برای تصاویر مناسب نیست؟ سه دلیل.</li>
-          <li><span class="exNum">۲</span>Convolution چه کاری انجام می‌دهد و چرا پارامتر کمتری دارد؟</li>
-          <li><span class="exNum">۳</span>Pooling چه فایده‌ای دارد؟</li>
-          <li><span class="exNum">۴</span>Skip Connection در ResNet چرا مهم است؟</li>
-          <li><span class="exNum">۵</span>Transfer Learning چیست و چرا مفید است؟</li>
-        </ul>
-      </div>
-      <div class="exSection ex-green">
-        <div class="exHeader"><div class="exIcon" style="color:var(--green)"><i data-lucide="terminal"></i></div><h4>ب) تمرین عملی — کدنویسی</h4></div>
-        <ul class="exList">
-          <li><span class="exNum">۱</span>CNN برای MNIST در Colab با Keras.</li>
-          <li><span class="exNum">۲</span>مقایسه CNN با MLP — دقت و سرعت.</li>
-          <li><span class="exNum">۳</span>Transfer Learning با ResNet50 روی داده خودتان.</li>
-          <li><span class="exNum">۴</span>Data Augmentation با Keras.</li>
-        </ul>
-      </div>
-      <div class="exSection ex-purple">
-        <div class="exHeader"><div class="exIcon" style="color:var(--violet)"><i data-lucide="pen-tool"></i></div><h4>ج) نوشتاری</h4></div>
-        <ul class="exList">
-          <li><span class="exNum">۱</span>یک صفحه درباره کاربرد CNN در تشخیص عیب مکانیکی.</li>
-          <li><span class="exNum">۲</span>مقایسه AlexNet، VGG، ResNet — چه تفاوتی دارند؟</li>
-        </ul>
-      </div>
-      <div class="exSection ex-red">
-        <div class="exHeader"><div class="exIcon" style="color:var(--red)"><i data-lucide="sparkles"></i></div><h4>د) چالش خلاقانه ★</h4></div>
-        <ul class="exList">
-          <li><span class="exNum">★</span>یک مسئله مکانیکی طراحی کنید که با CNN حل شود.</li>
-          <li><span class="exNum">★</span>چرا ViT (Transformer برای تصویر) جای CNN را در برخی کارها گرفته است؟</li>
-        </ul>
-      </div>
-    </div>
-    <div class="emailBanner">
-      📧 ارسال: <code>[AI] HW10 - نام - شماره دانشجویی</code> به <code>arcslab.uth@gmail.com</code>
-    </div>
-  </div>
-</div>
-
-<!-- SLIDE 20: AI TOOLS -->
-<div class="slide" data-topic="ابزار AI">
-  <div class="slideInner">
-    <div class="eyebrow">ابزار این جلسه</div>
-    <h2>🔍 Perplexity — پژوهش سریع</h2>
-    <p>برای جست‌وجوی مقالات و مراجع درباره CNN و بینایی ماشین.</p>
-    <div class="aiTools">
-      <div class="aiTool">
-        <div class="aiToolIcon"><i data-lucide="search"></i></div>
-        <h4>Perplexity</h4>
-        <p>جست‌وجوی علمی با ذکر منابع</p>
-        <span class="tag">جلسه ۱۰ — اصلی</span>
-      </div>
-      <div class="aiTool">
-        <div class="aiToolIcon"><i data-lucide="book-open"></i></div>
-        <h4>Claude</h4>
-        <p>تحلیل کد CNN</p>
-        <span class="tag">پشتیبان</span>
-      </div>
-      <div class="aiTool">
-        <div class="aiToolIcon"><i data-lucide="message-circle"></i></div>
-        <h4>ChatGPT</h4>
-        <p>کدنویسی Keras</p>
-        <span class="tag">پیشنهادی</span>
-      </div>
-    </div>
-    <div style="margin-top:22px;padding:18px 22px;border-radius:14px;
-      background:rgba(245,199,106,.15);border:1px solid rgba(245,199,106,.6)">
-      <b style="color:var(--gold);font-size:15px">💡 تمرین با Perplexity:</b>
-      <p style="margin:6px 0 0;font-size:14px">
-        در Perplexity جست‌وجو کنید: «CNN bearing fault diagnosis 2024»
-        و ۳ مقاله معتبر پیدا کنید. منابع را در HW10 بنویسید.
-      </p>
-    </div>
-  </div>
-</div>
-
-<!-- SLIDE 21: SUMMARY -->
-<div class="slide" data-topic="جمع‌بندی">
-  <div class="slideInner">
-    <div class="eyebrow">جمع‌بندی</div>
-    <h2>🎯 خلاصه جلسه ۱۰</h2>
-    <div class="cardGrid" style="grid-template-columns:1fr">
-      <div class="card" style="border-right:4px solid var(--cyan)">
-        <h3>✅ Convolution</h3><p>فیلتر لغزان — پارامتر کم، دقت بالا</p>
-      </div>
-      <div class="card" style="border-right:4px solid var(--violet)">
-        <h3>✅ Pooling</h3><p>کاهش ابعاد + invariance</p>
-      </div>
-      <div class="card" style="border-right:4px solid var(--green)">
-        <h3>✅ CNN Architecture</h3><p>Conv → Pool → Flatten → FC</p>
-      </div>
-      <div class="card" style="border-right:4px solid var(--gold)">
-        <h3>✅ ResNet</h3><p>Skip Connections برای شبکه‌های عمیق</p>
-      </div>
-      <div class="card" style="border-right:4px solid var(--pink)">
-        <h3>✅ Transfer Learning</h3><p>استفاده از مدل پیش‌آموزش‌دیده</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- SLIDE 22: NEXT + END -->
-<div class="slide" data-topic="پایان">
-  <div class="slideInner">
-    <div class="titleSlide">
-      <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
-      <div class="khaligh">هُوَ الْخَلَّاقُ الْعَلِيمُ</div>
-      <h1>با تشکر از توجه شما</h1>
-      <p class="subtitle-en">Next Session: MediaPipe & Real-time CV</p>
-      <div style="background:linear-gradient(135deg,rgba(167,139,250,.15),rgba(77,212,255,.12));
-        border:1px solid rgba(167,139,250,.5);border-radius:16px;padding:24px;margin:24px 0;max-width:700px">
-        <h3 style="color:var(--violet);margin-bottom:10px;font-size:18px">📅 جلسه ۱۱</h3>
-        <p style="margin-top:8px;text-align:right">
-          • MediaPipe — کتابخانه گوگل<br>
-          • Hand Tracking<br>
-          • Pose Detection<br>
-          • Face Detection<br>
-          • Real-time CV در Python و JavaScript
-        </p>
-      </div>
-      <div class="hadith">
-        <div class="hadithText">«الْعِلْمُ سُلْطَانٌ، مَنْ وَجَدَهُ صَالَ بِهِ، وَ مَنْ لَمْ يَجِدْهُ صَالَ عَلَيْهِ»</div>
-        <span class="hadithRef">— امام علی علیه‌السلام، نهج‌البلاغه، حکمت ۱۴۶</span>
-      </div>
-      <div class="titleTeacher" style="margin-top:24px">
-        <i data-lucide="mail"></i><span>m.goharimanesh@torbath.ac.ir</span>
-      </div>
-      <div class="titleTeacher">
-        <i data-lucide="inbox"></i><span>arcslab.uth@gmail.com</span>
-      </div>
-    </div>
-  </div>
-</div>
-
-</div>
-
-<div class="navBottom">
-  <button class="navBtn" id="prevBtn" disabled>
-    <i data-lucide="chevron-right"></i> قبلی
-  </button>
-  <div class="slideCounter">
-    <i data-lucide="file-text" style="width:14px;height:14px;color:var(--muted)"></i>
-    اسلاید <b id="currentNum">۱</b> <small>از</small> <b id="totalNum">۲۲</b>
-  </div>
-  <div class="dots" id="dots"></div>
-  <button class="navBtn primary" id="nextBtn">
-    بعدی <i data-lucide="chevron-left"></i>
-  </button>
-</div>
-
-<div class="modal" id="modal">
-  <div class="modalBox">
-    <button class="modalClose" onclick="closeImage()"><i data-lucide="x"></i></button>
-    <img id="modalImg" src="" alt="">
-  </div>
-</div>
-
-<script src="script.js"></script>
+  <div class="toast" id="toast" role="status"><i data-lucide="check-circle-2"></i><span></span></div>
+  <div class="modal" id="helpModal" aria-hidden="true"><div class="modal-box"><button class="modal-close" id="closeHelp" aria-label="بستن"><i data-lucide="x"></i></button><div class="modal-icon"><i data-lucide="keyboard"></i></div><h2>راهنمای سریع</h2><p>این جلسه برای یادگیری اکتشافی طراحی شده است. از مسیرهای زیر استفاده کنید:</p><div class="shortcut-list"><div><kbd>/</kbd><span>تمرکز روی جست‌وجو</span></div><div><kbd>←</kbd><kbd>→</kbd><span>حرکت بین بخش‌ها</span></div><div><kbd>Esc</kbd><span>بستن پنجره و جست‌وجو</span></div><div><kbd>Tab</kbd><span>حرکت بین کنترل‌ها</span></div></div><button class="btn btn-primary" id="closeHelpBtn">متوجه شدم</button></div></div>
+  <div class="search-results" id="searchResults"></div>
+  <script src="script.js"></script>
 </body>
 </html>
